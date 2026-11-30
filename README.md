@@ -9,7 +9,7 @@ of liquid water (128 H₂O, 384 atoms, 300 K) with `pair_style mliap unified` + 
 
 ```bash
 git clone https://github.com/rcc-uchicago/mace-mliap.git
-cd mace-mliap-workshop
+cd mace-mliap
 ls
 ```
 
