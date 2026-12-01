@@ -3,7 +3,7 @@
 #   mpirun -np 1 $LMP -in in.water.mliap -v model <file.pt> -k on g 1 -sf kk -pk kokkos neigh half newton on
 
 variable      model    index c-h2o-float64.model-mliap_lammps.pt
-variable      data     index data/water_384_300K.data
+variable      data     index water_384_300K.data
 variable      nsteps   index 100
 
 units         metal               # eV, Angstrom, ps

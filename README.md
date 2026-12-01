@@ -16,7 +16,7 @@ ls
 | File | What it is |
 |---|---|
 | `c-h2o.model` | Trained MACE model (PyTorch pickle); elements H, C, O; cutoff 6 Å |
-| `data/water_384_300K.data` | 128 H₂O, pre-equilibrated with this model at 300 K (includes velocities) |
+| `water_384_300K.data` | 128 H₂O, pre-equilibrated with this model at 300 K (includes velocities) |
 | `in.water.mliap` | LAMMPS input |
 | `run.sbatch` | Batch job: step 1 converts the model, step 2 runs LAMMPS |
 
