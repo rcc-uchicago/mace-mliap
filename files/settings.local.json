@@ -1,9 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(squeue *)",
-      "Bash(sacct *)",
-      "Bash(sinfo *)"
+      "Bash(squeue *)", "Bash(sacct *)", "Bash(sinfo *)",
+      "Bash(grep *)", "Bash(sed -n *)", "Bash(head *)", "Bash(cat *)",
+      "Bash(ls *)", "Bash(find *)", "Read", "Grep", "Glob"
     ]
   }
 }
