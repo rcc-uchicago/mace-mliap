@@ -4,10 +4,9 @@
 set -euo pipefail; . "$(dirname "$0")/env.sh"
 grep -q '>>> symmetrix' "$LAMMPS_DIR/cmake/CMakeLists.txt" || die "run 02_patch.sh first"
 
-# libsymmetrix forces -march=native on its target, so build on the compute-node CPU
+# -march=native is disabled for libsymmetrix (SYMMETRIX_ARCH_NATIVE=OFF); everything is built
+# for $CPU_MARCH, so the build host only needs to be able to run that ISA (any midway3 login node).
 cpu=$(lscpu | sed -n 's/^Model name: *//p')
-[[ $cpu == *"$EXPECTED_CPU"* || ${ALLOW_CPU_MISMATCH:-0} = 1 ]] \
-  || die "build CPU '$cpu' is not '$EXPECTED_CPU' (set ALLOW_CPU_MISMATCH=1 to override)"
 load_modules
 [ "${FRESH:-0}" = 1 ] && rm -rf "$BUILD_DIR"
 
@@ -29,8 +28,9 @@ opts=(
   Kokkos_ENABLE_OPENMP=ON  Kokkos_ARCH_${CPU_KOKKOS_ARCH}=ON  Kokkos_ARCH_${GPU_ARCH}=ON
   Kokkos_ENABLE_AGGRESSIVE_VECTORIZATION=ON
   PKG_MOLECULE=ON  PKG_KSPACE=ON  PKG_EXTRA-PAIR=ON  PKG_EXTRA-DUMP=ON  PKG_ML-IAP=OFF  PKG_ML-MACE=OFF
-  SYMMETRIX_KOKKOS=ON  SYMMETRIX_SPHERICART_CUDA=ON
+  SYMMETRIX_KOKKOS=ON  SYMMETRIX_SPHERICART_CUDA=ON  SYMMETRIX_ARCH_NATIVE=OFF
   # only the kokkos-kernels parts symmetrix uses (full ETI OOMs the 8 GiB login cgroup)
+  KokkosKernels_ENABLE_TPL_BLAS=ON   # host BLAS = MKL (BLA_VENDOR); not enabled by default in kokkos-kernels 5.1
   KokkosKernels_ENABLE_ALL_COMPONENTS=OFF
   KokkosKernels_ENABLE_COMPONENT_{BLAS,BATCHED}=ON
   KokkosKernels_ENABLE_COMPONENT_{LAPACK,SPARSE,GRAPH,ODE}=OFF
@@ -41,7 +41,7 @@ cmake -S "$LAMMPS_DIR/cmake" -B "$BUILD_DIR" -C "$LAMMPS_DIR/cmake/presets/kokko
 
 cache=$BUILD_DIR/CMakeCache.txt   # fail early if the MACE GPU path isn't configured
 for kv in Kokkos_ENABLE_CUDA "Kokkos_ARCH_$GPU_ARCH" SYMMETRIX_KOKKOS SYMMETRIX_SPHERICART_CUDA \
-          KokkosKernels_ENABLE_TPL_CUBLAS KokkosKernels_ENABLE_COMPONENT_{BLAS,BATCHED}; do
+          KokkosKernels_ENABLE_TPL_{CUBLAS,BLAS} KokkosKernels_ENABLE_COMPONENT_{BLAS,BATCHED}; do
   grep -qx "$kv:BOOL=ON" "$cache" || die "configure check failed: $kv != ON"
 done
 grep -q '^BLAS_mkl_core_LIBRARY:FILEPATH=/' "$cache" || die "MKL BLAS not found"

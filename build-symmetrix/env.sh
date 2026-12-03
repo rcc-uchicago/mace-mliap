@@ -32,9 +32,10 @@ MODULES=(
   mkl/2023.1
 )
 GPU_ARCH="${GPU_ARCH:-AMPERE80}"          # A100
-CPU_KOKKOS_ARCH="${CPU_KOKKOS_ARCH:-ICX}" # Xeon Gold 6346 (Ice Lake SP) on midway3 login
-CPU_MARCH="${CPU_MARCH:-icelake-server}"
-EXPECTED_CPU="${EXPECTED_CPU:-Gold 6346}" # libsymmetrix hardcodes -march=native, so build host must match
+# The gpu-partition A100 node (midway3-0294) is a Xeon Gold 6248R (Cascade Lake); login nodes
+# are Gold 6346 (Ice Lake). Target Cascade Lake so a login-node build runs on the A100 node.
+CPU_KOKKOS_ARCH="${CPU_KOKKOS_ARCH:-SKX}"     # Kokkos has no CLX; SKX = Skylake/Cascade Lake AVX-512
+CPU_MARCH="${CPU_MARCH:-cascadelake}"         # also passed to libsymmetrix (SYMMETRIX_ARCH_NATIVE=OFF)
 MAKE_JOBS="${MAKE_JOBS:-16}"
 
 # ---- helpers ----------------------------------------------------------------
