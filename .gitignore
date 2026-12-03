@@ -1,0 +1,6 @@
+run-*.out
+log.*
+*.pt
+__pycache__/
+build-symmetrix/logs/
+src/
