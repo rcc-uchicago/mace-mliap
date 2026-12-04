@@ -3,7 +3,7 @@
 # ML-IAP reference log (log.float64.lammps).
 #   cd build-symmetrix && sbatch test.gpu.sbatch
 #SBATCH --job-name=test-symmetrix
-#SBATCH --account=rcc-staff
+##SBATCH --account=[your-pi-account]   # uncomment, or pass --account=... to sbatch
 #SBATCH --partition=gpu
 #SBATCH --constraint=a100
 #SBATCH --nodes=1

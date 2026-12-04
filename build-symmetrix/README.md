@@ -30,7 +30,7 @@ Test on a GPU node. Don't run `lmp` on a login node: login nodes have no GPU and
 
 ```bash
 ./extract_model.sh -m ../c-h2o.model -s H O -o ../c-h2o-H-O.json
-sbatch test.gpu.sbatch                                              # gpu partition, rcc-staff
+sbatch --account=<your-account> test.gpu.sbatch                     # gpu partition, A100
 sbatch --partition=<gpu-partition> --account=<your-account> test.gpu.sbatch   # other A100 nodes
 ```
 
