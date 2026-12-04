@@ -16,8 +16,9 @@ mkdir -p "$SRC_ROOT"
 fetch "$LAMMPS_DIR"    "$LAMMPS_REPO"    "$LAMMPS_REF"
 fetch "$SYMMETRIX_DIR" "$SYMMETRIX_REPO" "$SYMMETRIX_REF"
 
-# libsymmetrix builds kokkos-kernels against LAMMPS' bundled Kokkos: major versions must match
-kk=$(sed -n 's/^set(Kokkos_VERSION_MAJOR \([0-9]*\))/\1/p' "$LAMMPS_DIR/lib/kokkos/CMakeLists.txt")
+# libsymmetrix builds kokkos-kernels against LAMMPS' bundled Kokkos: major.minor must match
+# (Kokkos 5.2 headers no longer pull in Kokkos_Half.hpp, which breaks kokkos-kernels 5.1)
+kk=$(sed -n 's/^set(Kokkos_VERSION_\(MAJOR\|MINOR\) \([0-9]*\))/\2/p' "$LAMMPS_DIR/lib/kokkos/CMakeLists.txt" | paste -sd.)
 kkk=$(git -C "$SYMMETRIX_DIR/libsymmetrix/external/kokkos-kernels" describe --tags --always)
-[ "$kk" = "${kkk%%.*}" ] || die "Kokkos $kk.x (LAMMPS) vs kokkos-kernels $kkk"
+[ "$kk" = "$(echo "$kkk" | cut -d. -f1-2)" ] || die "Kokkos $kk.x (LAMMPS) vs kokkos-kernels $kkk"
 log "Kokkos $kk.x / kokkos-kernels $kkk: OK"

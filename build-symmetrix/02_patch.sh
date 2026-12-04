@@ -21,6 +21,11 @@ add_subdirectory(${LIB} \${CMAKE_BINARY_DIR}/libsymmetrix)
 target_include_directories(lammps PRIVATE ${LIB}/source)
 target_link_libraries(lammps PRIVATE symmetrix)
 install(TARGETS symmetrix EXPORT LAMMPS_Targets)
+# sphericart >= 2 is host-only C++ (CUDA kernels are JIT-compiled at run time via gpu-lite/NVRTC);
+# gpu-lite declares its own CUDA runtime types, which clash with cuda_runtime.h under nvcc.
+if(CMAKE_CXX_COMPILER MATCHES "nvcc_wrapper" AND TARGET sphericart)
+  target_compile_options(sphericart PRIVATE --host-only)
+endif()
 # <<< symmetrix <<<
 EOB
 log "patched LAMMPS tree:"; git -C "$LAMMPS_DIR" status --short

@@ -17,7 +17,7 @@ EXTRACT_VENV="${EXTRACT_VENV:-${SRC_ROOT}/venv-extract}"
 
 # ---- pinned sources -------------------------------------------------------
 LAMMPS_REPO="${LAMMPS_REPO:-https://github.com/lammps/lammps.git}"
-LAMMPS_REF="${LAMMPS_REF:-fc6a61720c42604466e626763af66feefde23646}"       # tag patch_30Mar2026
+LAMMPS_REF="${LAMMPS_REF:-b54f0e7b0fb0003d6cec2e53c3b222211f4915c0}"       # tag patch_4Jul2026 (bundled Kokkos 5.1.0; CMake reports 5.1.99)
 SYMMETRIX_REPO="${SYMMETRIX_REPO:-https://github.com/wcwitt/symmetrix}"
 SYMMETRIX_REF="${SYMMETRIX_REF:-11ef2cf9b4801074693080679793f8fab3d4af14}" # main
 
