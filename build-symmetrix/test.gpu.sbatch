@@ -34,13 +34,17 @@ echo "host: $(hostname)  GPU: $(nvidia-smi --query-gpu=name --format=csv,noheade
 echo "lmp: $LMP"; echo "model: $MODEL"; echo "ref: $REF"
 
 rc=0
+# iterate over the variants of pair symmetrix/mace
 for spec in "float64 symmetrix/mace 0.05" "float32 symmetrix/mace/float32 1.0"; do
   read -r tag style tol <<<"$spec"
   log "=== $style (/kk)"
+
+  # LAMMPS command
   "$LMP" -in "$ROOT/in.water.symmetrix" -v model "$MODEL" -v style "$style" \
       -v data "$ROOT/water_384_300K.data" \
       -k on g 1 -sf kk -pk kokkos newton on neigh half -log log.$tag.lammps -screen none \
     || { echo "FAIL: lmp exited $? for $style"; rc=1; continue; }
+
   grep -A12 '^ *Step' log.$tag.lammps | head -13
   grep -E '^Loop time|Performance:' log.$tag.lammps || true
   python3 "$HERE/compare_thermo.py" "$REF" log.$tag.lammps --steps 0 10 20 --pe-tol "$tol" || rc=1

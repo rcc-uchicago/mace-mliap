@@ -6,14 +6,16 @@ CUDA) from pinned sources. Every step can be re-run safely.
 ```
 build_all.sh          runs steps 1-4 on a login node (logs in logs/)
   01_fetch.sh         clone/update LAMMPS + symmetrix at pinned commits, check Kokkos versions
-  02_patch.sh         link pair_symmetrix sources, add one managed CMake block (idempotent)
+  02_patch.sh         link pair_symmetrix sources, add one managed block to cmake/CMakeLists.txt (idempotent)
   03_build.sh         configure + build + install, write provenance file
   04_check.sh         static checks: RUNPATH, unresolved libs, pair styles compiled in
 extract_model.sh      per model: Torch MACE .model -> symmetrix .json (no LAMMPS rebuild)
 env.sh                all settings (paths, pinned refs, modules, archs); override via env vars
-build.caslake.sbatch  runs steps 2-3 on a caslake compute node (8 cores, ~45 min); step 1 first
-test.gpu.sbatch       runs water MD on one A100 and compares it with the ML-IAP reference log
+build.caslake.sbatch  (optional) runs steps 2-3 on a caslake compute node (8 cores, ~45 min); step 1 first
+test.gpu.sbatch       runs water MD on one A100 GPU
 ```
+
+You may also want to run step by step manually.
 
 ## Quick start
 
@@ -31,8 +33,8 @@ Test on a GPU node. Don't run `lmp` on a login node: login nodes have no GPU and
 
 ```bash
 ./extract_model.sh -m ../c-h2o.model -s H O -o ../c-h2o-H-O.json
-sbatch --account=<your-account> test.gpu.sbatch                     # gpu partition, A100
-sbatch --partition=<gpu-partition> --account=<your-account> test.gpu.sbatch   # other A100 nodes
+sbatch --account=<your-pi-account> test.gpu.sbatch                     # gpu partition, A100
+sbatch --partition=<gpu-partition> --account=<your-pi-account> test.gpu.sbatch   # other A100 nodes
 ```
 
 `test.gpu.sbatch` runs `../in.water.symmetrix` (384 atoms, 100 steps NVT) with
@@ -66,9 +68,9 @@ sbatch --export=ALL,LMP=/path/to/lmp,MODEL=$PWD/../my-H-O.json,REF=$PWD/../log.f
 kokkos-kernels. Kokkos 5.2 no longer includes `Kokkos_Half.hpp`, which breaks
 kokkos-kernels 5.1.
 
-To try a newer commit of symmetrix or LAMMPS, run
+To try a newer commit of Symmetrix and of LAMMPS, run with
 ```
-LAMMPS_REF=<sha1> SYMMETRIX_REF=<sha2> ./build_all.sh
+LAMMPS_REF=<sha_lmp> SYMMETRIX_REF=<sha_symm> ./build_all.sh
 ```
 
 
