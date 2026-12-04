@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Step 2: hook pair_symmetrix + libsymmetrix into the LAMMPS CMake build.
-# Idempotent replacement for pair_symmetrix/install.sh (which appends on every run).
+# Replacement for pair_symmetrix/install.sh (which appends on every run).
 set -euo pipefail; . "$(dirname "$0")/env.sh"
 LIB=$SYMMETRIX_DIR/libsymmetrix
 [ -d "$LIB" ] && [ -d "$LAMMPS_DIR/.git" ] || die "run 01_fetch.sh first"
@@ -15,7 +15,7 @@ grep -qs pair_symmetrix_mace "$LAMMPS_DIR/.git/info/exclude" \
 git -C "$LAMMPS_DIR" checkout -q -- cmake/CMakeLists.txt   # pristine, then one managed block
 cat >> "$LAMMPS_DIR/cmake/CMakeLists.txt" <<EOB
 
-# >>> symmetrix (managed by mliap-bench/build-symmetrix/02_patch.sh; do not edit) >>>
+# >>> symmetrix (added by build-symmetrix/02_patch.sh; no need to edit) >>>
 set(SYMMETRIX_BUILD_SHARED OFF CACHE BOOL "Build symmetrix as shared library" FORCE)
 add_subdirectory(${LIB} \${CMAKE_BINARY_DIR}/libsymmetrix)
 target_include_directories(lammps PRIVATE ${LIB}/source)
