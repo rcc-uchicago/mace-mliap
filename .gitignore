@@ -4,3 +4,6 @@ log.*
 __pycache__/
 build-symmetrix/logs/
 src/
+# generated models: c-h2o-<dtype>.model (run.sbatch symlink), symmetrix JSON (extract_model.sh)
+c-h2o-*.model
+/*.json
