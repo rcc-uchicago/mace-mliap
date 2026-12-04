@@ -1,4 +1,4 @@
-# LAMMPS (KOKKOS/CUDA) + libsymmetrix build workflow — Beagle3 A100
+# LAMMPS (KOKKOS/CUDA) + libsymmetrix build workflow — Midway3 A100
 
 This workflow builds LAMMPS with `pair_style symmetrix/mace*` (MACE via libsymmetrix, Kokkos
 CUDA) from pinned sources. Every step can be re-run safely.
@@ -31,7 +31,7 @@ Test on a GPU node. Don't run `lmp` on a login node: login nodes have no GPU and
 ```bash
 ./extract_model.sh -m ../c-h2o.model -s H O -o ../c-h2o-H-O.json
 sbatch test.gpu.sbatch                                              # gpu partition, rcc-staff
-sbatch --partition=beagle3 --account=pi-gavoth test.gpu.sbatch      # or beagle3
+sbatch --partition=<gpu-partition> --account=<your-account> test.gpu.sbatch   # other A100 nodes
 ```
 
 `test.gpu.sbatch` runs `../in.water.symmetrix` (384 atoms, 100 steps NVT) with
@@ -117,8 +117,8 @@ module load rcc/default gcc/12.2.0 mpich/4.1.2+gcc-12.2.0 ucx-cuda/1.19.0+gcc-12
   `newton on` and `atom_modify map yes`, and it requests its own full neighbor list.
   `neigh full` together with `newton on` is rejected by the KOKKOS package.
 - The build targets Cascade Lake (`-march=cascadelake`, Kokkos `SKX`) + A100 (`AMPERE80`).
-  It runs on the gpu-partition A100 node (Gold 6248R) and on the beagle3 A100 nodes
-  (Gold 6346, Ice Lake).
+  It runs on any A100 node with a Cascade Lake or newer Intel CPU (e.g. Gold 6248R,
+  Gold 6346 Ice Lake).
 
 ## Runtime notes (from mliap-bench/mace)
 
