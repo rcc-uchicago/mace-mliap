@@ -11,7 +11,7 @@ build_all.sh          runs steps 1-4 on a login node (logs in logs/)
   04_check.sh         static checks: RUNPATH, unresolved libs, pair styles compiled in
 extract_model.sh      per model: Torch MACE .model -> symmetrix .json (no LAMMPS rebuild)
 env.sh                all settings (paths, pinned refs, modules, archs); override via env vars
-build.caslake.sbatch  runs steps 1-3 on a caslake compute node (8 cores, ~45 min)
+build.caslake.sbatch  runs steps 2-3 on a caslake compute node (8 cores, ~45 min); step 1 first
 test.gpu.sbatch       runs water MD on one A100 and compares it with the ML-IAP reference log
 ```
 
@@ -21,7 +21,8 @@ test.gpu.sbatch       runs water MD on one A100 and compares it with the ML-IAP 
 git clone https://github.com/rcc-uchicago/mace-mliap.git
 cd mace-mliap/build-symmetrix
 ./build_all.sh                 # steps 1-4; FRESH=1 to wipe the build dir
-#   or: sbatch build.caslake.sbatch && ./04_check.sh   # build on a compute node, check on login
+#   or build on a compute node (they may have no internet, so fetch on the login node first):
+#   ./build_all.sh 1 && sbatch build.caslake.sbatch     # then ./04_check.sh when the job is done
 ./extract_model.sh -m my.model -s H O -o my-H-O.json   # once per model / element set
 ```
 
