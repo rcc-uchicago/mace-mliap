@@ -9,8 +9,10 @@ build_all.sh          runs steps 1-4 on a login node (logs in logs/)
   02_patch.sh         link pair_symmetrix sources, add one managed CMake block (idempotent)
   03_build.sh         configure + build + install, write provenance file
   04_check.sh         static checks: RUNPATH, unresolved libs, pair styles compiled in
-extract_model.sh   per model: Torch MACE .model -> symmetrix .json (no LAMMPS rebuild)
+extract_model.sh      per model: Torch MACE .model -> symmetrix .json (no LAMMPS rebuild)
 env.sh                all settings (paths, pinned refs, modules, archs); override via env vars
+build.caslake.sbatch  runs steps 1-3 on a caslake compute node (8 cores, ~45 min)
+test.gpu.sbatch       runs water MD on one A100 and compares it with the ML-IAP reference log
 ```
 
 ## Quick start
@@ -19,8 +21,23 @@ env.sh                all settings (paths, pinned refs, modules, archs); overrid
 git clone https://github.com/rcc-uchicago/mace-mliap.git
 cd mace-mliap/build-symmetrix
 ./build_all.sh                 # steps 1-4; FRESH=1 to wipe the build dir
+#   or: sbatch build.caslake.sbatch && ./04_check.sh   # build on a compute node, check on login
 ./extract_model.sh -m my.model -s H O -o my-H-O.json   # once per model / element set
 ```
+
+Test on a GPU node. Don't run `lmp` on a login node: login nodes have no GPU and no
+`libcuda.so.1`. `04_check.sh` only does static checks.
+
+```bash
+./extract_model.sh -m ../c-h2o.model -s H O -o ../c-h2o-H-O.json
+sbatch test.gpu.sbatch                                              # gpu partition, rcc-staff
+sbatch --partition=beagle3 --account=pi-gavoth test.gpu.sbatch      # or beagle3
+```
+
+`test.gpu.sbatch` runs `../in.water.symmetrix` (384 atoms, 100 steps NVT) with
+`symmetrix/mace/kk` and `symmetrix/mace/float32/kk`. It checks potential energy at steps
+0/10/20 against `../log.float64.lammps` with `compare_thermo.py`, and checks that the net
+force stays ~0. Logs are written to `logs/test.<jobid>/`.
 
 Results:
 
@@ -29,21 +46,26 @@ Results:
 - Provenance (git SHAs, submodules, modules, key CMake cache entries):
   `install-midway3-a100/share/symmetrix-build-info.txt`.
 
-To use the new binary with the benchmark:
+`test.gpu.sbatch` uses this binary by default. To test a different binary, model, or reference
+log, override `LMP`, `MODEL`, or `REF`:
 
 ```bash
-sbatch --export=ALL,BENCH_LMP=$PWD/../src/lammps-symmetrix/install-midway3-a100/bin/lmp \
-  ../mace/job.midway3.sbatch
+sbatch --export=ALL,LMP=/path/to/lmp,MODEL=$PWD/../my-H-O.json,REF=$PWD/../log.float64.lammps \
+  test.gpu.sbatch
 ```
 
 ## Pinned sources
 
 | Component | Source | Ref |
 | --- | --- | --- |
-| LAMMPS | github.com/lammps/lammps | `fc6a61720c` = `patch_30Mar2026` (bundles Kokkos 5.0.2) |
-| symmetrix | github.com/wcwitt/symmetrix | `main` |
-| kokkos-kernels | symmetrix submodule | 5.0.0 |
-| sphericart / json | symmetrix submodules | v1.0.3 / v3.12.0 |
+| LAMMPS | github.com/lammps/lammps | `b54f0e7b0f` = `patch_4Jul2026` (bundles Kokkos 5.1.0; CMake reports 5.1.99) |
+| symmetrix | github.com/wcwitt/symmetrix | `11ef2cf9b4` (`main`, v0.3.1-2) |
+| kokkos-kernels | symmetrix submodule | 5.1.1 |
+| sphericart / json | symmetrix submodules | v2.0.3 / v3.12.0 |
+
+`01_fetch.sh` requires the major.minor version of LAMMPS' bundled Kokkos to match
+kokkos-kernels. Kokkos 5.2 no longer includes `Kokkos_Half.hpp`, which breaks
+kokkos-kernels 5.1.
 
 To try a newer commit of symmetrix or LAMMPS, run
 ```
@@ -74,6 +96,29 @@ a new element set, or a new head needs a new JSON. **LAMMPS does not need to be 
 - Check a re-extraction against a known JSON with
   `python3 compare_model_json.py new.json ../mace/inputs/mace-mh-1-1-8-17-omol.json`.
   Then run a few MD steps with `compare_thermo.py`.
+
+## Runtime environment
+
+Load the build modules from `env.sh`, except `cmake`:
+
+```bash
+module purge
+module load rcc/default gcc/12.2.0 mpich/4.1.2+gcc-12.2.0 ucx-cuda/1.19.0+gcc-12.2.0 \
+            cuda/12.2 mkl/2023.1
+```
+
+- **`cuda/12.2` is required at run time.** sphericart >= 2 compiles its CUDA kernels at run
+  time with NVRTC. `libnvrtc` loads `libnvrtc-builtins.so.12.2` through `LD_LIBRARY_PATH`;
+  the binary's RUNPATH does not help here. Without the module, the first force call fails
+  with `nvrtc: error: failed to open libnvrtc-builtins.so.12.2`.
+- **Do not load `cmake/3.30` at run time.** It puts an old `libstdc++.so.6` first on
+  `LD_LIBRARY_PATH`. That library has no `GLIBCXX_3.4.29`, so `lmp` fails to start.
+- Use `-k on g 1 -sf kk -pk kokkos newton on neigh half`. The pair style requires
+  `newton on` and `atom_modify map yes`, and it requests its own full neighbor list.
+  `neigh full` together with `newton on` is rejected by the KOKKOS package.
+- The build targets Cascade Lake (`-march=cascadelake`, Kokkos `SKX`) + A100 (`AMPERE80`).
+  It runs on the gpu-partition A100 node (Gold 6248R) and on the beagle3 A100 nodes
+  (Gold 6346, Ice Lake).
 
 ## Runtime notes (from mliap-bench/mace)
 
