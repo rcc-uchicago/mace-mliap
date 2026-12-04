@@ -36,9 +36,7 @@ sbatch --partition=<gpu-partition> --account=<your-account> test.gpu.sbatch   # 
 ```
 
 `test.gpu.sbatch` runs `../in.water.symmetrix` (384 atoms, 100 steps NVT) with
-`symmetrix/mace/kk` and `symmetrix/mace/float32/kk`. It checks potential energy at steps
-0/10/20 against `../log.float64.lammps` with `compare_thermo.py`, and checks that the net
-force stays ~0. Logs are written to `logs/test.<jobid>/`.
+`symmetrix/mace/kk` and `symmetrix/mace/float32/kk`. 
 
 Results:
 
@@ -95,7 +93,7 @@ a new element set, or a new head needs a new JSON. **LAMMPS does not need to be 
   `MACE_TORCH_SPEC='mace-torch==X.Y.Z'` before the first `--setup-only`. The versions
   that were installed are recorded in `venv-extract/requirements.lock.txt`.
 - Check a re-extraction against a known JSON with
-  `python3 compare_model_json.py new.json ../mace/inputs/mace-mh-1-1-8-17-omol.json`.
+  `python3 compare_model_json.py new.json mace-mh-1-1-8-17-omol.json`.
   Then run a few MD steps with `compare_thermo.py`.
 
 ## Runtime environment
@@ -121,7 +119,3 @@ module load rcc/default gcc/12.2.0 mpich/4.1.2+gcc-12.2.0 ucx-cuda/1.19.0+gcc-12
   It runs on any A100 node with a Cascade Lake or newer Intel CPU (e.g. Gold 6248R,
   Gold 6346 Ice Lake).
 
-## Runtime notes (from mliap-bench/mace)
-
-- Multi-rank runs need `ulimit -l unlimited` (UCX) and
-  `srun --mpi=pmi2 --distribution=block:block --cpu-bind=cores --exact`.

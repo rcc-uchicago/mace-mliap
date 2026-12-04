@@ -2,7 +2,7 @@
 # Sourced by every step script; override any variable from the environment, e.g.
 #   SRC_ROOT=/scratch/me/lmp-symm ./build_all.sh
 #
-# Pinned sources (known-good: benchmarked in mliap-bench/mace, 2026-11).
+# Pinned sources: to ensure the consistent versions of Kokkos between LAMMPS and Symmetrix (5.1.x).
 
 # ---- where things go ----------------------------------------------------
 # Default: <project root>/src/lammps-symmetrix, resolved from this file's location.
