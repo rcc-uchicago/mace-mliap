@@ -17,10 +17,12 @@
 set -euo pipefail
 HERE="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 . "$HERE/env.sh"
-# Minimal runtime environment: lmp finds gcc/MKL/CUDA libs through its RUNPATH, so the build
-# modules are not needed (cmake/3.30 would even shadow gcc's libstdc++ with an older one).
-module purge
-module load rcc/default slurm/current
+# Runtime environment = the build modules (env.sh) minus cmake: cuda/12.2 is needed on
+# LD_LIBRARY_PATH because sphericart JIT-compiles kernels via NVRTC, which dlopens
+# libnvrtc-builtins.so.12.2; cmake/3.30 would shadow gcc's libstdc++ with an older one.
+load_modules
+module unload cmake
+module load slurm/current
 export OMP_NUM_THREADS=1 OMP_PROC_BIND=spread OMP_PLACES=threads
 
 LMP=${LMP:-$INSTALL_PREFIX/bin/lmp}
