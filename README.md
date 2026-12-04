@@ -1,6 +1,6 @@
-# Hands-on: a MACE potential in LAMMPS through ML-IAP
+# Hands-on: Using a MACE potential in LAMMPS through ML-IAP
 
-**~15 min · Midway3 · 1 GPU (V100 or A100)**
+** Midway3 · 1 GPU (V100 or A100) **
 
 You take a trained MACE model, convert it to an ML-IAP file, and run 100 MD steps
 of liquid water (128 H₂O, 384 atoms, 300 K) with `pair_style mliap unified` + KOKKOS.
@@ -17,8 +17,14 @@ ls
 |---|---|
 | `c-h2o.model` | Trained MACE model (PyTorch pickle); elements H, C, O; cutoff 6 Å |
 | `water_384_300K.data` | 128 H₂O, pre-equilibrated with this model at 300 K (includes velocities) |
-| `in.water.mliap` | LAMMPS input |
+| `in.water.mliap` | LAMMPS input for pair style mliap |
 | `run.sbatch` | Batch job: step 1 converts the model, step 2 runs LAMMPS |
+| `setup_env.sh` | Shell script to load modules on Midway3, LAMMPS binaries used for the workshop |
+| `requirements.txt` | Python packages to be installed including torch, mace-torch, and cuequivariance |
+| `files` | Environment-specifics instructions for CLAUDE |
+| `agents` | An example agent for adding new features |
+| `build-symmetrix` | [optional] Instructions to build LAMMPS KOKKOS with Symmetrix for A100 GPUs |
+| `in.water.symmetrix` | LAMMPS input for pair style symmetrix/mace |
 
 ## 2. Convert MACE model to the LAMMPS MLIAP unified format
 
